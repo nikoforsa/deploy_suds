@@ -1,0 +1,5 @@
+{
+    "scan-on-image-create": false,
+    "scan-on-container-start": false,
+    "periodic-scan-time-in-hours": 0
+}

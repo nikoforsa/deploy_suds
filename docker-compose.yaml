@@ -1,0 +1,449 @@
+# version: "2"
+services:
+  stf-ais-bs-server-bs1:
+    container_name: stf-ais-bs-server-bs1-container
+    hostname: stf-ais-bs-server-bs1
+    build: 
+      context: ./stf-ais-bs-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-ais-bs-server
+    volumes:
+      - ./stf-ais-bs-server/ini/bs1/stf-ais-bs-server.ini:/opt/stf-ais-bs-server/stf-ais-bs-server.ini
+      - ./stf-ais-bs-server/ini/bs1/stf-ais-bs-server-filt.ini:/opt/stf-ais-bs-server/stf-ais-bs-server-filt.ini
+      - ./stf-ais-bs-server/ini/bs1/stf-ais-bs-server-cfg.ini:/opt/stf-ais-bs-server/stf-ais-bs-server-cfg.ini
+      - /$LOGSTFFOLDER/stf-ais-bs-server-bs1/debuglog/:/opt/stf-ais-bs-server/debuglog/
+      - /$LOGSTFFOLDER/stf-ais-bs-server-bs1/assurelog/:/opt/stf-ais-bs-server/assurelog/
+    ports:
+      - 8040:8040
+      - 8042:8042
+      - 8051:8051
+      - 8052:8052
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-radar-server-radar1:
+    container_name: stf-radar-server-radar1-container
+    hostname: stf-radar-server-radar1
+    build: 
+      context: ./stf-radar-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-radar-server
+    volumes:
+      - ./stf-radar-server/ini/radar1/vrcs.ini:/opt/stf-radar-server/vrcs.ini
+      - /$LOGSTFFOLDER/stf-radar-server-radar1/debuglog/:/opt/stf-radar-server/debuglog/
+      - /$LOGSTFFOLDER/stf-radar-server-radar1/assurelog/:/opt/stf-radar-server/assurelog/
+    ports:
+      - 9600:9600
+      - 9610:9610
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+      
+  stf-radar-proxy-radar1:
+    container_name: stf-radar-proxy-radar1-container
+    hostname: stf-radar-proxy-radar1
+    build: 
+      context: ./stf-radar-proxy
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-radar-proxy
+    volumes:
+      - ./stf-radar-proxy/ini/radar1/stf-radar-proxy.ini:/opt/stf-radar-proxy/stf-radar-proxy.ini
+      - /$LOGSTFFOLDER/stf-radar-proxy-radar1/debuglog/:/opt/stf-radar-proxy/logs
+    ports:
+      - 8900:8900
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-ais-server:
+    container_name: stf-ais-server-container
+    hostname: stf-ais-server
+    build: 
+      context: ./stf-ais-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-ais-server
+    volumes:
+      - ./stf-ais-server/ini/stf-ais-server.ini:/opt/stf-ais-server/stf-ais-server.ini
+      - /$LOGSTFFOLDER/stf-ais-server/debuglog/:/opt/stf-ais-server/debuglog/
+      - /$LOGSTFFOLDER/stf-ais-server/assurelog/:/opt/stf-ais-server/assurelog/
+    ports:
+      - 9100:9100
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-eos-server:
+    container_name: stf-eos-server-container
+    hostname: stf-eos-server
+    build: 
+      context: ./stf-eos-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-eos-server
+    volumes:
+      - ./stf-eos-server/ini/stf-eos-server.ini:/opt/stf-eos-server/stf-eos-server.ini
+      - /$LOGSTFFOLDER/stf-eos-server/debuglog/:/opt/stf-eos-server/debuglog/
+      - /$LOGSTFFOLDER/stf-eos-server/assurelog/:/opt/stf-eos-server/assurelog/
+    ports:
+      - 9310:9310
+      - 2300:2300
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-targets-server:
+    container_name: stf-targets-server-container
+    hostname: stf-targets-server
+    build: 
+      context: ./stf-targets-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-targets-server
+    volumes:
+      - ./stf-targets-server/ini/stf-targets-server.ini:/opt/stf-targets-server/stf-targets-server.ini
+      - /$LOGSTFFOLDER/stf-targets-server/debuglog/:/opt/stf-targets-server/debuglog/
+      - /$LOGSTFFOLDER/stf-targets-server/assurelog/:/opt/stf-targets-server/assurelog/
+    ports:
+      - 2171:2171
+      - 9300:9300
+      - 9200:9200
+      - 9301:9301
+      - 9305:9305
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+  
+  stf-system-status-srv:
+    container_name: stf-system-status-srv-container
+    hostname: stf-system-status-srv
+    build: 
+      context: ./stf-system-status-srv
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-system-status-srv
+    volumes:
+      - ./stf-system-status-srv/ini/stf-system-status-srv.ini:/opt/stf-system-status-srv/stf-system-status-srv.ini
+      - /$LOGSTFFOLDER/stf-system-status-srv/debuglog/:/opt/stf-system-status-srv/debuglog/
+      - /$LOGSTFFOLDER/stf-system-status-srv/assurelog/:/opt/stf-system-status-srv/assurelog/
+    ports:
+      - 9111:9111
+      - 9120:9120
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-alarms-server:
+    container_name: stf-alarms-server-container
+    hostname: stf-alarms-server
+    build: 
+      context: ./stf-alarms-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-alarms-server
+    volumes:
+      - ./stf-alarms-server/ini/stf-alarms-server.ini:/opt/stf-alarms-server/stf-alarms-server.ini
+      - /$LOGSTFFOLDER/stf-alarms-server/debuglog/:/opt/stf-alarms-server/debuglog/
+      - /$LOGSTFFOLDER/stf-alarms-server/assurelog/:/opt/stf-alarms-server/assurelog/
+    ports:
+      - 9410:9410
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-sound-server:
+    container_name: stf-sound-server-container
+    hostname: stf-sound-server
+    build: 
+      context: ./stf-sound-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-sound-server
+    volumes:
+      - ./stf-sound-server/ini/stf-sound-server.ini:/opt/stf-sound-server/stf-sound-server.ini
+      - /$LOGSTFFOLDER/stf-sound-server/debuglog/:/opt/stf-sound-server/debuglog/
+      - /$LOGSTFFOLDER/stf-sound-server/assurelog/:/opt/stf-sound-server/assurelog/
+    ports:
+      - 9510:9510
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-video-converter-radar1:
+    container_name: stf-video-converter-radar1-container
+    hostname: stf-video-converter-radar1
+    build:
+      context: ./stf-video-converter
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-video-converter
+    volumes:
+      - ./stf-video-converter/ini/radar1/stf-video-converter.ini:/opt/stf-video-converter/stf-video-converter.ini
+      - /$LOGSTFFOLDER/stf-video-converter-radar1/debuglog/:/opt/stf-video-converter/logs/
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-export-server:
+    container_name: stf-export-server-container
+    hostname: stf-export-server
+    build: 
+      context: ./stf-export-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-export-server
+    volumes:
+      - ./stf-export-server/ini/stf-export-server.ini:/opt/stf-export-server/stf-export-server.ini
+      - /$LOGSTFFOLDER/stf-export-server/debuglog/:/opt/stf-export-server/debuglog/
+    ports:
+      - 9960:9960
+      - 55500:55500
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-network-converter:
+    container_name: stf-network-converter-container
+    hostname: stf-network-converter
+    build:
+      context: ./stf-network-converter
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-network-converter
+    volumes:
+      - ./stf-network-converter/ini/stf-network-converter.ini:/opt/stf-network-converter/stf-network-converter.ini
+      - /$LOGSTFFOLDER/stf-network-converter/debuglog:/opt/stf-network-converter/debuglog/
+      - /$LOGSTFFOLDER/stf-network-converter/assurelog:/opt/stf-network-converter/assurelog/
+    ports:
+      - 9800:9800
+      - 1234:1234/udp
+    restart: "no"
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  stf-integrator:
+    # uncomment for enable coredump example: 
+    # privileged: true
+    container_name: stf-integrator-container
+    hostname: stf-integrator
+    build: 
+      context: ./stf-integrator
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-integrator
+    volumes:
+      - ./stf-integrator/ini/stf-integrator.ini:/opt/stf-integrator/stf-integrator.ini
+      - /$LOGSTFFOLDER/stf-integrator/debuglog/:/opt/stf-integrator/records/
+      # uncomment for enable coredump example: 
+      # - ./stf-integrator/coredumps:/tmp
+    ports:
+      - 9210:9210
+      - 9230:9230
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+  db:
+    image: astra_postgres
+    container_name: database
+    hostname: db
+    build:
+      context: ./stf-database
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_DB: "stf_database"
+      # POSTGRES_USER: uvtsadmin
+      POSTGRES_PASSWORD: 'VTSAdmin'
+    restart: always
+    # set shared memory limit when using docker-compose
+    shm_size: 128mb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./stf-database/dbscript:/docker-entrypoint-initdb.d
+      - /srv/stf-db:/var/lib/postgresql/11/main/data
+#      - "/etc/timezone:/etc/timezone:ro"
+#      - "/etc/localtime:/etc/localtime:ro"
+
+    networks:
+      - stf_networks
+
+  zookeeper1:
+    image: zookeeper:3.6.4
+    container_name: zk1
+    hostname: zk1
+#    build:
+#      context: ./zookeeper
+#      dockerfile: Dockerfile
+    ports:
+      - 2181:2181 #client connections
+      - 2888:2888 #follower connections
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ALLOW_ANONYMOUS_LOGIN: 'yes'
+    volumes:
+      - /srv/server_zookeper1/data:/bitnami/zookeeper/data
+      - /srv/server_zookeper1/logs:/opt/bitnami/zookeeper/logs
+    networks:
+      - stf_networks
+
+  zookeeper-setup:
+    # image: zookeeper:3.6.4
+    image: stage_zookeeper-setup
+    container_name: zookeeper-setup
+    hostname: zookeeper-setup
+    # build:
+    #   context: ./zookeeper
+    #   dockerfile: Dockerfile
+    restart: always
+    volumes:
+      - ./zookeeper/startup:/setup
+    depends_on:
+      - zookeeper1
+    networks:
+      - stf_networks
+
+  kafka1:
+    image: kafka:3.3.2
+#    image: build-astra-kafka
+    container_name: kafka1
+    hostname: kafka1
+    environment:
+      KAFKA_CFG_ZOOKEEPER_CONNECT: '${ZKIP}:2181'
+      ALLOW_PLAINTEXT_LISTENER: 'yes'
+      KAFKA_TLS_CLIENT_AUTH: 'none'
+      KAFKA_CFG_LISTENERS: INSIDE://:9092,OUTSIDE://:29092
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka1:9092,OUTSIDE://${KAFKAIP}:29092
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_BROKER_ID: 1
+#      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+#      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - /srv_data/server_kafka1/data:/bitnami/kafka/data
+      - /srv_data/server_kafka1/logs:/opt/bitnami/kafka/logs
+    ports:
+      - 9092:9092
+      - 29092:29092
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'test-message' | kafka-console-producer.sh --broker-list localhost:9092 --topic health-check-topic && kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic health-check-topic --from-beginning --max-messages 1 | grep 'test-message'"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+    restart: always
+    depends_on:
+      - zookeeper1
+    networks:
+      - stf_networks
+
+
+  zoonavigator:
+    image: elkozmon/zoonavigator
+    container_name: zoonavigator
+    hostname: zoonavigator
+    restart: always
+    ports:
+      - 9000:9000
+    networks:
+      - stf_networks
+
+  kafka-gui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-gui
+    hostname: kafka-gui
+    ports:
+      - 8082:8080
+    environment:
+      DYNAMIC_CONFIG_ENABLED: 'true'
+      KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS: ${KAFKAIP}:9092
+      KAFKA_CLUSTERS_0_NAME: '${HOSTNAME}'
+    restart: always
+    depends_on:
+      - kafka1
+    networks:
+      - stf_networks
+
+networks:
+  stf_networks:
+    driver: bridge
+    ipam:
+        config:
+          - subnet: 10.5.0.0/16
+            ip_range: 10.5.0.0/24
+            gateway: 10.5.0.1
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: ${KAFKAIP}
+      # com.docker.network.bridge.enable_ip_masquerade: "true"
+      com.docker.network.bridge.name: br-stf-docker

@@ -1,0 +1,60 @@
+# version: "2"
+services:
+  zookeeper1:
+    image: zookeeper:3.6.4
+    container_name: zk1
+    hostname: zk1
+#    build:
+#      context: ./zookeeper
+#      dockerfile: Dockerfile
+    ports:
+      - 2181:2181 #client connections
+      - 2888:2888 #follower connections
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ALLOW_ANONYMOUS_LOGIN: 'yes'
+    volumes:
+      - ../server_zookeper1/data:/bitnami/zookeeper/data
+      - ../server_zookeper1/logs:/opt/bitnami/zookeeper/logs
+    networks:
+      - stf_playmode
+
+  zookeeper-setup:
+    # image: zookeeper:3.6.4
+    image: stage_zookeeper-setup
+    container_name: zookeeper-setup
+    hostname: zookeeper-setup
+    # build:
+    #   context: ./zookeeper
+    #   dockerfile: Dockerfile
+    restart: always
+    volumes:
+      - ./zookeeper/startup_play:/setup
+    depends_on:
+      - zookeeper1
+    networks:
+      - stf_playmode
+
+  zoonavigator:
+    image: elkozmon/zoonavigator
+    container_name: zoonavigator
+    hostname: zoonavigator
+    restart: always
+    ports:
+      - 9000:9000
+    networks:
+      - stf_playmode
+
+networks:
+  stf_playmode:
+    driver: bridge
+    ipam:
+        config:
+          - subnet: 10.6.0.0/24
+            ip_range: 10.6.0.0/24
+            gateway: 10.6.0.1
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: ${KAFKAIP}
+      com.docker.network.bridge.name: br-stf-playmode

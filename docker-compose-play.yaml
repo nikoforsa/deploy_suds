@@ -1,0 +1,169 @@
+# version: "2"
+services:
+  stf-targets-server:
+    container_name: stf-targets-server-container
+    hostname: stf-targets-server
+    build:
+      context: ./stf-targets-server
+      dockerfile: Dockerfile
+      args:
+        - BASE_IMAGE=${BASE_IMAGE}
+        - DISTROS=${DISTROS}
+        - PROJECT=stf-targets-server
+    volumes:
+      - ./stf-targets-server/ini/stf-targets-server.ini:/opt/stf-targets-server/stf-targets-server.ini
+      - /srv/stf-targets-server/logs/:/opt/stf-targets-server/debuglog/
+    ports:
+      - 2171:2171
+      - 9300:9300
+      - 9200:9200
+      - 9301:9301
+      - 9305:9305
+    restart: always
+    entrypoint: ["./entrypoint.sh"]
+    depends_on:
+      - kafka1
+    networks:
+      - stf_playmode
+
+  db:
+    image: astra_postgres
+    container_name: database
+    hostname: db
+    build:
+      context: ./stf-database
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_DB: "stf_database"
+      # POSTGRES_USER: uvtsadmin
+      POSTGRES_PASSWORD: 'VTSAdmin'
+    restart: always
+    # set shared memory limit when using docker-compose
+    shm_size: 128mb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./stf-database/dbscript:/docker-entrypoint-initdb.d
+      - ../stf-db:/var/lib/postgresql/11/main/data
+#      - "/etc/timezone:/etc/timezone:ro"
+#      - "/etc/localtime:/etc/localtime:ro"
+    networks:
+      - stf_playmode
+
+  zookeeper1:
+    image: zookeeper:3.6.4
+    container_name: zk1
+    hostname: zk1
+#    build:
+#      context: ./zookeeper
+#      dockerfile: Dockerfile
+    ports:
+      - 2181:2181 #client connections
+      - 2888:2888 #follower connections
+    restart: always
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+      ALLOW_ANONYMOUS_LOGIN: 'yes'
+    volumes:
+      - ../server_zookeper1/data:/bitnami/zookeeper/data
+      - ../server_zookeper1/logs:/opt/bitnami/zookeeper/logs
+    networks:
+      - stf_playmode
+
+  zookeeper-setup:
+    # image: zookeeper:3.6.4
+    image: stage_zookeeper-setup
+    container_name: zookeeper-setup
+    hostname: zookeeper-setup
+    # build:
+    #   context: ./zookeeper
+    #   dockerfile: Dockerfile
+    restart: always
+    volumes:
+      - ./zookeeper/startup_play:/setup
+    depends_on:
+      - zookeeper1
+    networks:
+      - stf_playmode
+
+  kafka1:
+    image: kafka:3.3.2
+#    image: build-astra-kafka
+    container_name: kafka1
+    hostname: kafka1
+    environment:
+      KAFKA_CFG_ZOOKEEPER_CONNECT: '${ZKIP}:2181'
+      ALLOW_PLAINTEXT_LISTENER: 'yes'
+      KAFKA_TLS_CLIENT_AUTH: 'none'
+      KAFKA_CFG_LISTENERS: INSIDE://:9092,OUTSIDE://:29092
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka1:9092,OUTSIDE://${KAFKAIP}:29092
+      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_CFG_RETENTION_MS: 604800000000
+      KAFKA_CFG_METADATA_MAX_RETENTION_MS: 604800000000
+      KAFKA_CFG_LOG_CLEANER_DELETE_RETENTION_MS: 86400000000
+      KAFKA_CFG_LOG_RETENTION_MS: 157680000000
+      KAFKA_CFG_CLEANUP_POLICY: 'compact,delete'
+      KAFKA_CFG_DELETE_RETENTION_MS: 604800000000
+#delete.retention.ms
+#cleanup.policy=compact,delete
+#log.retention.hours	
+#log.cleaner.delete.retention.ms	
+#metadata.max.retention.ms	
+#      KAFKA_CONF_FILE: ./kafka/server.properties
+#      KAFKA_BROKER_ID: 1
+#      KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+#      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - ../server_kafka1/data:/bitnami/kafka/data
+      - ../server_kafka1/logs:/opt/bitnami/kafka/logs
+#      - ./kafka/server.properties:/opt/bitnami/kafka/config/server.properties
+    ports:
+      - 9092:9092
+      - 29092:29092
+    restart: always
+    depends_on:
+      - zookeeper1
+      - zookeeper-setup
+    networks:
+      - stf_playmode
+
+  zoonavigator:
+    image: elkozmon/zoonavigator
+    container_name: zoonavigator
+    hostname: zoonavigator
+    restart: always
+    ports:
+      - 9000:9000
+    networks:
+      - stf_playmode
+
+  kafka-gui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-gui
+    hostname: kafka-gui
+    ports:
+      - 8082:8080
+    environment:
+      DYNAMIC_CONFIG_ENABLED: 'true'
+      KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS: ${KAFKAIP}:9092
+      KAFKA_CLUSTERS_0_NAME: '${HOSTNAME}-${DATEBACKUP}'
+    restart: always
+    depends_on:
+      - kafka1
+    networks:
+      - stf_playmode
+
+networks:
+  stf_playmode:
+    driver: bridge
+    ipam:
+        config:
+          - subnet: 10.6.0.0/24
+            ip_range: 10.6.0.0/24
+            gateway: 10.6.0.1
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: ${KAFKAIP}
+      com.docker.network.bridge.name: br-stf-playmode

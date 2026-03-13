@@ -1,0 +1,18 @@
+[Unit]
+Description=Docker-compose restart stack service
+PartOf=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+EnvironmentFile=PATH_ENV
+WorkingDirectory=PATH_WORK
+User=USERNAME
+Group=USERNAME
+
+ExecStart=/usr/bin/docker-compose --env-file ENVFILE --project-name ${NAME_PROJECT} up -d
+ExecStop=/usr/bin/docker-compose --project-name ${NAME_PROJECT} down
+
+[Install]
+WantedBy=multi-user.target

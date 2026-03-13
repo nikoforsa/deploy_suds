@@ -1,0 +1,15 @@
+Workspace/
+devmode/
+test_package/build
+_image
+.vscode/
+build-dev.sh
+id_rsa
+sleep.sh
+tag_project.py
+*.tar
+srv/
+stf-db/
+*.7z
+*.gz
+*.deb

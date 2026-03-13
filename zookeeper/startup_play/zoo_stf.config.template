@@ -1,0 +1,41 @@
+
+create  /stf
+create  /stf/config
+create  /stf/config/DB
+create  /stf/config/DB/database
+set     /stf/config/DB/database stf_database
+create  /stf/config/DB/login
+set     /stf/config/DB/login uvtsadmin
+create  /stf/config/DB/password
+set     /stf/config/DB/password STFAdmin
+create  /stf/config/DB/port
+set     /stf/config/DB/port 5432
+create  /stf/config/stf-targets-server
+create  /stf/config/stf-targets-server/IdentificationServer
+create  /stf/config/stf-targets-server/IdentificationServer/port
+set     /stf/config/stf-targets-server/IdentificationServer/port 9305
+create  /stf/config/stf-targets-server/StaticServer
+create  /stf/config/stf-targets-server/StaticServer/port
+set     /stf/config/stf-targets-server/StaticServer/port 9301
+create  /stf/config/stf-targets-server/Tracking
+create  /stf/config/stf-targets-server/Tracking/port
+set     /stf/config/stf-targets-server/Tracking/port 9300
+create  /stf/config/stf-targets-server/component.name
+set     /stf/config/stf-targets-server/component.name 'Сервер целей'
+create  /stf/config/stf-targets-server/port
+set     /stf/config/stf-targets-server/port 2171
+create  /stf/config/stf-targets-server/status.port
+set     /stf/config/stf-targets-server/status.port 9200
+create  /stf/config/DB/host
+set     /stf/config/DB/host KAFKAIP
+create  /stf/config/KafkaBrokers
+set     /stf/config/KafkaBrokers KAFKAIP:29092
+create  /stf/config/stf-targets-server/host
+set     /stf/config/stf-targets-server/host KAFKAIP
+create  /stf/config/stf-client
+create  /stf/config/stf-alarms-server
+create  /stf/config/stf-integrator
+create  /stf/config/stf-ais-server
+create  /stf/config/stf-alarms-server
+create  /stf/config/stf-integrator
+create  /stf/config/stf-integrator/InactiveTargets

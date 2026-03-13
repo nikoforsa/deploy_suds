@@ -1,0 +1,12 @@
+/*DATA*/
+
+INSERT INTO public.custom_charts(id, name) VALUES (1, 'User chart');
+
+INSERT INTO public.custom_charts(id, name) VALUES (2, 'VTS chart');
+
+INSERT INTO public.custom_chart_layers(id, chart_id, begin_time) SELECT id, id, '2024-06-30 21:00:00.000000' FROM custom_charts;
+
+INSERT INTO public.custom_chart_layer_changes (id, name, begin_time) SELECT id, name, '2023-06-30 21:00:00.000000' FROM custom_charts;
+
+ALTER TABLE IF EXISTS public.custom_chart_layers
+    ALTER COLUMN id SET GENERATED ALWAYS;
